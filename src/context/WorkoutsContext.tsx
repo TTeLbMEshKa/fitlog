@@ -1,12 +1,13 @@
-﻿import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+﻿import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Workout } from '../types/workout';
-import { fetchWorkoutsMock } from '../mocks/workoutsMock';
+import { fetchWorkoutsFromApi } from '../api/workoutsApi';
 
 interface WorkoutsContextValue {
   workouts: Workout[];
   isLoading: boolean;
   error: string | null;
   favoritesCount: number;
+  reloadFromApi: () => void;
   toggleFavorite: (id: number) => void;
   addWorkout: (workout: Omit<Workout, 'id'>) => void;
   updateWorkout: (workout: Workout) => void;
@@ -19,23 +20,33 @@ export function WorkoutsProvider({ children }: { children: ReactNode }) {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadTrigger, setReloadTrigger] = useState<number>(0);
 
   useEffect(() => {
-    let cancelled = false;
-    fetchWorkoutsMock()
+    const controller = new AbortController();
+    setIsLoading(true);
+    setError(null);
+
+    fetchWorkoutsFromApi(controller.signal)
       .then((data) => {
-        if (!cancelled) {
-          setWorkouts(data);
-          setIsLoading(false);
-        }
+        setWorkouts(data);
+        setIsLoading(false);
       })
-      .catch(() => {
-        if (!cancelled) {
-          setError('Не удалось загрузить тренировки');
-          setIsLoading(false);
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
         }
+        setError(err instanceof Error ? err.message : 'Ошибка загрузки данных с сервера');
+        setIsLoading(false);
       });
-    return () => { cancelled = true; };
+
+    return () => {
+      controller.abort();
+    };
+  }, [reloadTrigger]);
+
+  const reloadFromApi = useCallback(() => {
+    setReloadTrigger((prev) => prev + 1);
   }, []);
 
   const toggleFavorite = (id: number) => {
@@ -68,6 +79,7 @@ export function WorkoutsProvider({ children }: { children: ReactNode }) {
         isLoading,
         error,
         favoritesCount,
+        reloadFromApi,
         toggleFavorite,
         addWorkout,
         updateWorkout,
