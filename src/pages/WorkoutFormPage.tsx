@@ -1,12 +1,13 @@
 ﻿import { useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { mockWorkouts } from '../mocks/workoutsMock';
+import { useWorkouts } from '../context/WorkoutsContext';
 import type { WorkoutCategory } from '../types/workout';
 
 export function WorkoutFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const existing = id ? mockWorkouts.find((w) => w.id === Number(id)) : undefined;
+  const { workouts, addWorkout, updateWorkout } = useWorkouts();
+  const existing = id ? workouts.find((w) => w.id === Number(id)) : undefined;
 
   const [title, setTitle] = useState(existing?.title ?? '');
   const [category, setCategory] = useState<WorkoutCategory>(existing?.category ?? 'cardio');
@@ -14,9 +15,15 @@ export function WorkoutFormPage() {
   const [calories, setCalories] = useState(existing?.calories ?? 250);
   const [date, setDate] = useState(existing?.date ?? '2026-12-12');
   const [description, setDescription] = useState(existing?.description ?? '');
+  const [isFavorite, setIsFavorite] = useState(existing?.isFavorite ?? false);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (existing) {
+      updateWorkout({ id: existing.id, title, category, durationMinutes, calories, date, description, isFavorite });
+    } else {
+      addWorkout({ title, category, durationMinutes, calories, date, description, isFavorite });
+    }
     navigate('/workouts');
   }
 
@@ -53,6 +60,10 @@ export function WorkoutFormPage() {
         <label>
           Описание и заметки
           <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Упражнения, подходы, самочувствие..." />
+        </label>
+        <label style={{ flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+          <input type="checkbox" checked={isFavorite} onChange={(e) => setIsFavorite(e.target.checked)} />
+          Добавить в избранные программы
         </label>
         <div className="detail-top">
           <button type="button" className="btn-secondary" onClick={() => navigate(-1)}>Отмена</button>

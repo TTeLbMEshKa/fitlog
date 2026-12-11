@@ -1,28 +1,13 @@
-﻿import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import type { Workout } from '../types/workout';
-import { fetchWorkoutsMock } from '../mocks/workoutsMock';
+﻿import { Link } from 'react-router-dom';
+import { useWorkouts } from '../context/WorkoutsContext';
 import { DashboardStats } from '../components/DashboardStats';
 import { WorkoutList } from '../components/WorkoutList';
 
 export function DashboardPage() {
-  const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchWorkoutsMock().then((data) => {
-      if (!cancelled) {
-        setWorkouts(data);
-        setIsLoading(false);
-      }
-    });
-    return () => { cancelled = true; };
-  }, []);
+  const { workouts, isLoading, error, favoritesCount } = useWorkouts();
 
   const totalMinutes = workouts.reduce((sum, item) => sum + item.durationMinutes, 0);
   const totalCalories = workouts.reduce((sum, item) => sum + item.calories, 0);
-  const favoritesCount = workouts.filter((item) => item.isFavorite).length;
 
   return (
     <>
@@ -33,9 +18,9 @@ export function DashboardPage() {
         </div>
         <Link to="/workouts/new" className="btn-primary">+ Добавить тренировку</Link>
       </section>
-      {isLoading ? (
-        <div className="status-box">Загрузка...</div>
-      ) : (
+      {isLoading && <div className="status-box">Загрузка...</div>}
+      {error && <div className="status-box error">{error}</div>}
+      {!isLoading && !error && (
         <>
           <DashboardStats
             totalCount={workouts.length}

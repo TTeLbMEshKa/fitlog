@@ -52,3 +52,30 @@ a { text-decoration: none; color: inherit; }
 .workout-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
 .workout-form input, .workout-form select, .workout-form textarea { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+
+.fav-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.fav-btn.active {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #b45309;
+  font-weight: 600;
+}
+.btn-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}

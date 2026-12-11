@@ -1,4 +1,5 @@
 ﻿import { NavLink } from 'react-router-dom';
+import { useWorkouts } from '../context/WorkoutsContext';
 
 interface HeaderProps {
   title: string;
@@ -6,11 +7,13 @@ interface HeaderProps {
 }
 
 export function Header({ title, subtitle }: HeaderProps) {
+  const { favoritesCount } = useWorkouts();
+
   return (
     <header className="header">
       <div className="container header-inner">
         <div>
-          <span className="badge-mock">mock-данные</span>
+          <span className="badge-mock">Context API</span>
           <h1 className="logo">{title}</h1>
           <p className="subtitle">{subtitle}</p>
         </div>
@@ -25,7 +28,7 @@ export function Header({ title, subtitle }: HeaderProps) {
             Статистика
           </NavLink>
           <NavLink to="/favorites" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
-            Избранное
+            Избранное ({favoritesCount})
           </NavLink>
         </nav>
       </div>

@@ -1,24 +1,12 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Workout, WorkoutCategory } from '../types/workout';
-import { fetchWorkoutsMock } from '../mocks/workoutsMock';
+import type { WorkoutCategory } from '../types/workout';
+import { useWorkouts } from '../context/WorkoutsContext';
 import { WorkoutList } from '../components/WorkoutList';
 
 export function WorkoutsCatalogPage() {
-  const [workouts, setWorkouts] = useState<Workout[]>([]);
+  const { workouts, isLoading } = useWorkouts();
   const [filter, setFilter] = useState<'all' | WorkoutCategory>('all');
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchWorkoutsMock().then((data) => {
-      if (!cancelled) {
-        setWorkouts(data);
-        setIsLoading(false);
-      }
-    });
-    return () => { cancelled = true; };
-  }, []);
 
   const filtered = filter === 'all' ? workouts : workouts.filter((w) => w.category === filter);
 
@@ -32,7 +20,7 @@ export function WorkoutsCatalogPage() {
         <Link to="/workouts/new" className="btn-primary">+ Добавить тренировку</Link>
       </section>
       <div className="filter-bar">
-        <button className={filter === 'all' ? 'filter-btn active' : 'filter-btn'} onClick={() => setFilter('all')}>Все</button>
+        <button className={filter === 'all' ? 'filter-btn active' : 'filter-btn'} onClick={() => setFilter('all')}>Все ({workouts.length})</button>
         <button className={filter === 'cardio' ? 'filter-btn active' : 'filter-btn'} onClick={() => setFilter('cardio')}>Кардио</button>
         <button className={filter === 'strength' ? 'filter-btn active' : 'filter-btn'} onClick={() => setFilter('strength')}>Силовая</button>
         <button className={filter === 'flexibility' ? 'filter-btn active' : 'filter-btn'} onClick={() => setFilter('flexibility')}>Растяжка / Йога</button>

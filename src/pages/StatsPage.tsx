@@ -1,25 +1,13 @@
-﻿import { useEffect, useState } from 'react';
-import type { Workout } from '../types/workout';
-import { fetchWorkoutsMock } from '../mocks/workoutsMock';
+﻿import { useWorkouts } from '../context/WorkoutsContext';
 import { DashboardStats } from '../components/DashboardStats';
 
 export function StatsPage() {
-  const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchWorkoutsMock().then((data) => {
-      if (!cancelled) { setWorkouts(data); setIsLoading(false); }
-    });
-    return () => { cancelled = true; };
-  }, []);
+  const { workouts, isLoading, favoritesCount } = useWorkouts();
 
   if (isLoading) return <div className="status-box">Загрузка статистики...</div>;
 
   const totalMinutes = workouts.reduce((s, w) => s + w.durationMinutes, 0);
   const totalCalories = workouts.reduce((s, w) => s + w.calories, 0);
-  const favoritesCount = workouts.filter((w) => w.isFavorite).length;
   const cardioCount = workouts.filter((w) => w.category === 'cardio').length;
   const strengthCount = workouts.filter((w) => w.category === 'strength').length;
   const flexCount = workouts.filter((w) => w.category === 'flexibility').length;

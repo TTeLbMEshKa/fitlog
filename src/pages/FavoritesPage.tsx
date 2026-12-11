@@ -1,27 +1,17 @@
-﻿import { useEffect, useState } from 'react';
-import type { Workout } from '../types/workout';
-import { fetchWorkoutsMock } from '../mocks/workoutsMock';
+﻿import { useWorkouts } from '../context/WorkoutsContext';
 import { WorkoutList } from '../components/WorkoutList';
 
 export function FavoritesPage() {
-  const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchWorkoutsMock().then((data) => {
-      if (!cancelled) { setWorkouts(data.filter((w) => w.isFavorite)); setIsLoading(false); }
-    });
-    return () => { cancelled = true; };
-  }, []);
+  const { workouts, isLoading } = useWorkouts();
+  const favoriteWorkouts = workouts.filter((w) => w.isFavorite);
 
   return (
     <>
       <section className="intro-block">
-        <h2>Избранные программы</h2>
+        <h2>Избранные программы ({favoriteWorkouts.length})</h2>
         <p>Быстрый доступ к вашим любимым и регулярным тренировкам.</p>
       </section>
-      {isLoading ? <div className="status-box">Загрузка избранного...</div> : <WorkoutList workouts={workouts} />}
+      {isLoading ? <div className="status-box">Загрузка избранного...</div> : <WorkoutList workouts={favoriteWorkouts} />}
     </>
   );
 }
