@@ -1,4 +1,5 @@
-﻿import type { Workout, WorkoutCategory } from '../types/workout';
+﻿import { Link } from 'react-router-dom';
+import type { Workout, WorkoutCategory } from '../types/workout';
 
 interface WorkoutListProps {
   workouts: Workout[];
@@ -26,12 +27,17 @@ export function WorkoutList({ workouts }: WorkoutListProps) {
             <span className="workout-date">{workout.date}</span>
           </div>
           <h3 className="workout-title">
-            {workout.title} {workout.isFavorite && <span title="В избранном">★</span>}
+            <Link to={`/workouts/${workout.id}`} className="card-link">
+              {workout.title} {workout.isFavorite && <span title="В избранном">★</span>}
+            </Link>
           </h3>
           <p className="workout-desc">{workout.description}</p>
           <div className="workout-meta">
             <span>⏱ {workout.durationMinutes} мин</span>
             <span>🔥 {workout.calories} ккал</span>
+            <Link to={`/workouts/${workout.id}`} className="details-link">
+              Подробнее →
+            </Link>
           </div>
         </article>
       ))}

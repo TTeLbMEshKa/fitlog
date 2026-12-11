@@ -1,4 +1,6 @@
-﻿interface HeaderProps {
+﻿import { NavLink } from 'react-router-dom';
+
+interface HeaderProps {
   title: string;
   subtitle: string;
 }
@@ -13,10 +15,18 @@ export function Header({ title, subtitle }: HeaderProps) {
           <p className="subtitle">{subtitle}</p>
         </div>
         <nav className="nav-stub" aria-label="Разделы приложения">
-          <span className="nav-item active">Главная</span>
-          <span className="nav-item">Каталог</span>
-          <span className="nav-item">Статистика</span>
-          <span className="nav-item">Избранное</span>
+          <NavLink to="/" end className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+            Главная
+          </NavLink>
+          <NavLink to="/workouts" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+            Каталог
+          </NavLink>
+          <NavLink to="/stats" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+            Статистика
+          </NavLink>
+          <NavLink to="/favorites" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+            Избранное
+          </NavLink>
         </nav>
       </div>
     </header>
